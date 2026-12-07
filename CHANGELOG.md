@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* `romanrecoverer run` reads a toolkit synthetic NPZ. The science array is `data`, with optional `dq` and `err` of the same shape, and the optional truth arrays `truth_x`, `truth_y`, `truth_amplitude`, `truth_sigma`, and `truth_class` from `ngrst.demo.write_scene`. The command writes metrics and labels the run `synthetic_demonstration` (`dataset_kind` `SYNTHETIC_NGRST`). An NPZ that is neither that layout nor a Recover `image` bundle is rejected, and the error names the arrays that were present.
 * `ngrst-discover` is called with a positional input, `--processed-dir`, and `--candidate-dir`. The detection catalogue is `<stem>_catalog.csv` in the processed directory, beside `<stem>_run.json`.
 
 ## 0.1.0 — 2026-10-16

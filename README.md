@@ -65,7 +65,13 @@ romanrecoverer run \
   --out reports/pipeline
 ```
 
-`demo_scene.npz` has to be a file `ngrst-discover` can load: a toolkit `.npz` whose science array is named `data`, or a Roman `.asdf`. The file written by `romanrecoverer synth` stores `image` and is not that input.
+`demo_scene.npz` and `demo_scene_truth.csv` are the files written by the toolkit scene generator (`python src/make_demo.py` in NGRST-Discovery-Toolkit). The NPZ science array is named `data`. The same file may also contain `dq` and `err`, each the same shape as `data`, and the truth arrays `truth_x`, `truth_y`, `truth_amplitude`, `truth_sigma`, and `truth_class` as one group. RomanRecoverer reads `data` for the association figure and for the image shape. `--truth` is the companion CSV. The truth arrays inside the NPZ are a copy of that table, and they are not used as a second catalogue. `dq` is the toolkit data-quality plane. The Recover mask is the separate `mask` array on a Recover NPZ.
+
+The metrics for that file are labelled `synthetic_demonstration`. `dataset_kind` is `SYNTHETIC_NGRST`, taken from the toolkit loader contract (`ngrst.io.load_demo_file`), because the NPZ has no `dataset_kind` field of its own. The scene is a synthetic Gaussian image. Photometry stays `NOT_APPLICABLE`: truth `amplitude` is an uncalibrated peak, and detections store `segment_flux`.
+
+`romanrecoverer synth` writes a different NPZ. Its array is named `image`, with an optional `mask`. That file is the input for `--detector command`. It is a different layout from the toolkit NPZ.
+
+An NPZ that matches neither layout is an error (exit 2). The message lists the arrays in the file and the two layouts above. A file that contains both `image` and `data` is an error as well: the names belong to different layouts, and this package does not pick one. Roman `.asdf` files are not opened by RomanRecoverer.
 
 When `ngrst-discover` is on `PATH`, RomanRecoverer reads `--help` and builds a command only if that text shows a positional `input` plus `--processed-dir` and `--candidate-dir`:
 
@@ -125,7 +131,7 @@ Every report states one of `catalogue_only`, `synthetic_demonstration`, `romanis
 pytest
 ```
 
-The live `ngrst-discover` check is skipped until that program is installed. Command construction is tested with a mocked CLI. The Roman tests skip the library call in the same way. Neither skip is a mock of the instrument.
+Command construction is tested with a mocked CLI. A fixture NPZ with the toolkit array names is tested without installing `ngrst`. `tests/test_ngrst_toolkit_integration.py` installs NGRST-Discovery-Toolkit at commit `ac045ff83b64f5ed60aa577caabc37180485c63d` (the `main` commit when this test was added; the package version is 0.2.0 and that commit is not a git tag) and runs the `demo_scene.npz` command above. The integration test needs Python 3.12 and access to that repository. It skips when the pin cannot be fetched. The Roman tests skip the library call when romanisim is absent. A skip is not a mock of the instrument.
 
 ## Licence
 
