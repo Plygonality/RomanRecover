@@ -23,8 +23,13 @@ from romanrecoverer.detector_adapters.romanisim_l2 import probe_romanisim
 from romanrecoverer.detector_adapters.subprocess_runner import persist_run, render_template, run_detector
 from romanrecoverer.errors import DataError, DetectorError, RomanRecovererError
 from romanrecoverer.evaluate import EvaluationRequest, evaluate
-from romanrecoverer.image_io import read_image
+from romanrecoverer.image_io import (
+    DATASET_KIND_SYNTHETIC_NGRST,
+    LAYOUT_NGRST_NPZ,
+    read_image,
+)
 from romanrecoverer.inject import default_config, generate_scene, write_scene
+from romanrecoverer.schemas import MODE_SYNTHETIC
 from romanrecoverer.plots import write_all_plots
 from romanrecoverer.provenance import file_record, software_versions, utc_now, write_json
 from romanrecoverer.reports import write_products
@@ -123,11 +128,30 @@ def command_evaluate(args: argparse.Namespace) -> int:
     detector_record = getattr(args, "detector_record", None)
     if detector_record:
         extra["detector"] = detector_record
+    image = None
+    image_meta: dict[str, Any] = {}
+    if args.image is not None:
+        image, _, image_meta = read_image(args.image)
+    if image_meta.get("layout"):
+        extra["image_layout"] = image_meta["layout"]
+        extra["science_key"] = image_meta.get("science_key")
+    if image_meta.get("dataset_kind"):
+        extra["dataset_kind"] = image_meta["dataset_kind"]
+        extra["dataset_kind_source"] = image_meta.get("dataset_kind_source")
+    if args.image_shape is not None:
+        image_shape = tuple(args.image_shape)
+    elif image_meta.get("layout") == LAYOUT_NGRST_NPZ and image is not None:
+        image_shape = (int(image.shape[0]), int(image.shape[1]))
+    else:
+        image_shape = None
+    mode = args.mode
+    if mode is None and image_meta.get("dataset_kind") == DATASET_KIND_SYNTHETIC_NGRST:
+        mode = MODE_SYNTHETIC
     request = EvaluationRequest(
         truth_path=args.truth,
         detection_path=args.detections,
         radius=args.radius_px,
-        image_shape=tuple(args.image_shape) if args.image_shape else None,
+        image_shape=image_shape,
         edge_margin_px=0.0 if args.edge_margin_px is None else args.edge_margin_px,
         pixel_origin=0 if args.pixel_origin is None else args.pixel_origin,
         dataset_assumption=args.assumption,
@@ -142,13 +166,17 @@ def command_evaluate(args: argparse.Namespace) -> int:
         truth_y=args.truth_y_col,
         detection_x=args.detection_x_col,
         detection_y=args.detection_y_col,
-        mode=args.mode,
+        mode=mode,
         extra=extra,
     )
     result = evaluate(request)
-    image = None
-    if args.image is not None:
-        image, _, _ = read_image(args.image)
+    if image_meta.get("layout") == LAYOUT_NGRST_NPZ:
+        note = str(result.metrics.get("mode_note") or "")
+        result.metrics["mode_note"] = (
+            note
+            + " The image is a toolkit synthetic NPZ whose science array is 'data'. "
+            "dataset_kind SYNTHETIC_NGRST is assigned from the ngrst loader contract."
+        ).strip()
     plots = write_all_plots(
         result.matches,
         result.strata,

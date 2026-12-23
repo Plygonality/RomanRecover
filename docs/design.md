@@ -11,7 +11,7 @@ src/romanrecoverer/
   stratify.py            bins and empty-bin handling
   wcsutil.py             Astropy high-level WCS, origin and axis order
   inject.py              dimensionless stamps only
-  image_io.py            small npz/FITS bundles, not survey products
+  image_io.py            Recover NPZ, toolkit synthetic NPZ, and 2-D FITS
   evaluate.py            catalogue workflow
   plots.py / reports.py  figures, HTML, metrics JSON, manifest
   provenance.py          hashes and versions

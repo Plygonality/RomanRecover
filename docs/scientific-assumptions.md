@@ -24,6 +24,8 @@ The adapter follows the column contract of `ngrst` 0.2:
 
 `amplitude` is a Gaussian peak in that toolkit's synthetic image. `sigma` is a Gaussian width in pixels. Neither is an AB magnitude, a maggie, or a Roman DN/s flux. `snr` is a detector signal-to-noise. `anomaly_score` is a detector statistic. RomanRecoverer copies it and does not turn it into a discovery.
 
+A toolkit `.npz` from `ngrst.demo.write_scene` is a synthetic scene. `romanrecoverer run` on that file sets mode `synthetic_demonstration` and `dataset_kind` `SYNTHETIC_NGRST`. The label comes from the loader contract in `ngrst.io.load_demo_file`. The NPZ does not carry its own `dataset_kind` field. The science array is `data`. Completeness on that scene is a software result on the generator's Gaussians.
+
 Photometric bias is `NOT_APPLICABLE` for that pair of tables. If both catalogues also carry an `amplitude` column in the same uncalibrated unit, a relative peak ratio may be reported with status `RELATIVE_AMPLITUDE_ONLY`. That ratio is not a flux bias.
 
 ## Synthetic image model

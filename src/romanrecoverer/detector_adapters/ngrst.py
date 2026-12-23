@@ -2,7 +2,10 @@
 
 ``ngrst-discover`` (``ngrst.cli:main``) takes one positional image path. That
 path is a ``.npz`` whose science array is named ``data``, or a Roman
-``.asdf`` file. The process writes:
+``.asdf`` file. After the process exits, ``image_io.read_image`` opens a
+toolkit ``.npz`` from that ``data`` array. A Recover synthetic NPZ stores
+``image`` and is a different file. This package does not open Roman ``.asdf``.
+The process writes:
 
 * ``<stem>_catalog.csv`` and ``<stem>_run.json`` under ``--processed-dir``
 * candidate PNGs under ``--candidate-dir/<stem>/``
